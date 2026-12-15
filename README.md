@@ -32,6 +32,8 @@ devtools::install_github("michaeljanuszyk/scTME")
 
 `scTME()` accepts a Seurat or SingleCellExperiment object and returns the predicted cell type for each cell (or for each cluster, if clusters are supplied).
 
+The result has one entry per cell, in the same order as the object and named by cell. Every cell is used by default; see `max.cells` in `?scTME` to downsample very large datasets.
+
 ```r
 library(Seurat)
 library(scTME)
@@ -42,7 +44,7 @@ query_dataset <- readRDS(query_path)
 
 # Broad populations (level = 1), one prediction per cluster
 res <- scTME(obj = query_dataset, clusters = query_dataset$cluster, level = 1)
-query_dataset$prediction <- unname(res)
+query_dataset$prediction <- res[colnames(query_dataset)]
 
 # Subpopulations (level = 2, the default), one prediction per cell
 res <- scTME(obj = query_dataset, level = 2)

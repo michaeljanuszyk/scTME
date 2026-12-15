@@ -10,25 +10,44 @@ scTME(
   clusters = NULL,
   level = 2,
   label.col = NULL,
-  max.cells = 50000,
-  return.details = FALSE
+  max.cells = Inf,
+  return.details = FALSE,
+  seed = NULL
 )
 }
 \arguments{
-\item{obj}{The query dataset}
+\item{obj}{The query dataset (Seurat or SingleCellExperiment object).}
 
-\item{ref}{The reference atlas}
+\item{ref}{The reference atlas. If \code{NULL}, the built-in scTME atlas is used.}
 
-\item{clusters}{Optional cluster labels}
+\item{clusters}{Optional cluster labels: a vector with one entry per cell of
+\code{obj} (in the same order as \code{colnames(obj)}, or named by cell), the name of
+a metadata column, or \code{"auto"} to use the object's active identities.}
 
-\item{level}{Resolution level (1 or 2)}
+\item{level}{Resolution level (1 or 2).}
 
-\item{label.col}{Target metadata column}
+\item{label.col}{Target metadata column in the reference.}
 
-\item{max.cells}{Downsampling threshold}
+\item{max.cells}{Optional downsampling threshold. The default (\code{Inf}) uses
+every cell. If set to a number smaller than the number of cells in \code{obj},
+a random subset of \code{max.cells} cells is used for the prediction and a
+message is printed. With \code{clusters}, every cell still receives the label
+of its cluster. Without \code{clusters}, cells outside the random subset are
+returned as \code{NA}.}
 
-\item{return.details}{Return prediction strength metrics}
+\item{return.details}{Return prediction strength metrics.}
+
+\item{seed}{Optional random seed for the \code{max.cells} downsampling.}
+}
+\value{
+A character vector with one prediction per cell of \code{obj}, in the
+same order as \code{colnames(obj)} and named by cell, so it can be added
+directly to the object (e.g. \code{obj$prediction <- res}). If
+\code{return.details = TRUE}, a list with elements \code{cell.level.predictions}
+(that vector), \code{cluster.level.details} (the SingleR output), and
+\code{cells.used} (the cells that were used for the prediction).
 }
 \description{
-Run scTME Predictions
+Annotates the cells of a query dataset against the scTME reference atlas
+(or a user-supplied reference) with SingleR.
 }

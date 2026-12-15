@@ -117,18 +117,18 @@ table(query_dataset$cluster)
 
 ## Run scTME on the query dataset
 
-Now we can go ahead and run `scTME`. This function accepts up to 7 parameters:
+Now we can go ahead and run `scTME`. This function accepts up to 8 parameters:
 
 * **`obj`**: The Seurat or SingleCellExperiment query dataset on which to run the predictions.
 * **`ref`**: (Default: `NULL`) The reference object powering scTME (`scTME_atlas`). If left as `NULL`, the package's built-in reference atlas will load automatically.
 * **`clusters`**: (Default: `NULL`) If `NULL`, the function evaluates each cell independently. Alternatively, provide a character array or column name labeling the groups/clusters in the query dataset (e.g., `query_dataset$cluster` or `"cluster"`) to run faster, cluster-level predictions.
 * **`level`**: (Default: `2`) Evaluates the query against all 45 high-resolution subpopulations. It can optionally be set to `1` to evaluate against the 7 broader parent populations.
 * **`label.col`**: (Default: `NULL`) The specific metadata column in the reference object containing the cell type labels. If `NULL`, the function automatically selects the correct column based on your chosen `level`.
-* **`max.cells`**: (Default: `50000`) To improve runtime, this value automatically downsamples the *query dataset* if it exceeds this threshold.
+* **`max.cells`**: (Default: `Inf`) By default every cell is used. To improve runtime on very large datasets, set this to a number to predict on a random subset of the *query dataset*. With `clusters`, every cell still receives its cluster's label; without `clusters`, cells outside the subset are returned as `NA`. A message is printed whenever downsampling occurs.
 * **`return.details`**: (Default: `FALSE`) By default, `scTME` returns a vector of the most likely cell type predictions. If set to `TRUE`, the program returns a full list object containing additional prediction strength and confidence metrics.
+* **`seed`**: (Default: `NULL`) Optional random seed for the `max.cells` downsampling.
 
-Note that the query downsampling controlled by `max.cells` is random. Call
-`set.seed()` beforehand if you need a reproducible result.
+`scTME()` returns one prediction per cell, in the same order as the cells of the query dataset and named by cell, so the result can be added directly to the object.
 
 ### Broad populations, cluster-level
 
@@ -137,7 +137,7 @@ res = scTME( obj = query_dataset, ref = NULL, clusters = query_dataset$cluster, 
 ```
 
 ```{r}
-query_dataset$prediction <- unname(res)
+query_dataset$prediction <- res[colnames(query_dataset)]
 ```
 
 We can now compare these predictions against those originally assigned by
@@ -158,7 +158,7 @@ Level 2 gives more precise predictions for each `query_dataset$cluster`.
 ```{r}
 res = scTME( query_dataset, ref=NULL, clusters = query_dataset$cluster, level=2, return.details = F )
 
-query_dataset$prediction = unname(res)
+query_dataset$prediction <- res[colnames(query_dataset)]
 ```
 
 
@@ -177,7 +177,7 @@ query dataset.
 
 ```{r}
 res = scTME( query_dataset, ref=NULL, clusters = NULL, level=2, return.details = F )
-query_dataset$prediction = unname(res)
+query_dataset$prediction <- res[colnames(query_dataset)]
 ```
 
 
